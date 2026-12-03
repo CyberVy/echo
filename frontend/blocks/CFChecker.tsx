@@ -153,7 +153,7 @@ function CFChecker({ on_cf_response_object_record_change, className, hidden }: C
                                     </Text>
                                     <div
                                         aria-label="Ping indicator"
-                                        className={`shrink-0 font-bold text-2xl leading-none select-none ${ping_state_color}`}
+                                        className={`shrink-0 font-bold text-2xl leading-none ${ping_state_color}`}
                                     >
                                         <AnimatedGlowText text="..." />
                                     </div>

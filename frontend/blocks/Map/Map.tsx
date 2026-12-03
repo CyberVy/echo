@@ -129,7 +129,7 @@ function Map({ className, cf_response_object_record }: MapProps) {
     )
 
     return (
-        <div className={`select-none ${className || ""}`} ref={attach_map}>
+        <div className={className || undefined} ref={attach_map}>
             <span ref={attach_marker_tracker} style={{ display: "none" }} />
         </div>
     )
