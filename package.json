@@ -13,7 +13,7 @@
         "dev:frontend": "vite",
         "build": "npm run build:frontend",
         "build:frontend": "vite build",
-        "start": "vite preview --port 4000 --outDir dist",
+        "start": "vite preview --port 4001 --outDir dist",
         "lint": "oxlint core frontend cli --deny-warnings",
         "format": "oxfmt core frontend cli",
         "format:check": "oxfmt --check core frontend cli",

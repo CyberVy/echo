@@ -28,7 +28,7 @@ Development scripts are managed via `package.json`.
 
 | Command               | Description                                                                   |
 |:----------------------|:------------------------------------------------------------------------------|
-| `npm run dev`         | Starts the Vite dev server (port 4000), Service Worker watcher, and Debug Bridge. |
+| `npm run dev`         | Starts the Vite dev server (port 4001), Service Worker watcher, and Debug Bridge. |
 | `npm run build`       | Builds the static export of the site and minifies the Service Worker.         |
 | `npm run start`       | Serves the production build locally (from the `dist` directory).              |
 | `npm run tauri <cmd>` | Executes Tauri commands (e.g., `npm run tauri dev` or `npm run tauri build`). |
