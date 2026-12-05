@@ -1,6 +1,6 @@
 {
-  "name": "Netchecker",
-  "short_name": "Netchecker",
+  "name": "Echo",
+  "short_name": "Echo",
   "start_url": "/",
   "display": "standalone",
   "icons":[

@@ -1,5 +1,5 @@
 {
-    "name": "netchecker",
+    "name": "echo",
     "version": "0.1.0",
     "private": true,
     "description": "Check Your Net",
@@ -46,5 +46,5 @@
         "typescript": "^7.0.2",
         "vite": "^8.2.2"
     },
-    "title": "Netchecker"
+    "title": "Echo"
 }

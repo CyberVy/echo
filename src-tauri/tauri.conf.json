@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Netchecker",
+  "productName": "Echo",
   "version": "0.1.0",
-  "identifier": "com.xsolutiontech.netchecker",
+  "identifier": "com.xsolutiontech.echo",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:4001",
@@ -16,7 +16,7 @@
         "create": false,
         "visible": false,
         "url": "/",
-        "title": "Netchecker",
+        "title": "Echo",
         "width": 800,
         "height": 600,
         "resizable": true,

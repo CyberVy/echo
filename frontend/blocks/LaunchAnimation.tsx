@@ -64,7 +64,7 @@ function LaunchLogo({ size = 192, className, style, ...props }: LaunchLogoProps)
     return (
         <div
             role="img"
-            aria-label="Netchecker"
+            aria-label="Echo"
             className={join_classes("nc-launch-logo relative", className)}
             style={{ width: size, height: size, ...style }}
             {...props}
