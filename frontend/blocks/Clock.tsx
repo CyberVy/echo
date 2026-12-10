@@ -1,8 +1,7 @@
 "use client"
 
 import { useSyncExternalStore } from "react"
-import { ClockResult, get_time } from "@core/time"
-import { Text } from "@/components"
+import { get_time } from "@core/time"
 import { join_classes } from "@/components/utils"
 
 export type ClockProps = {
@@ -42,9 +41,19 @@ function Clock({ className }: ClockProps) {
     const clock = get_time(timestamp)
 
     return (
-        <Text as="div" variant="title" weight="normal" mono className={join_classes("text-xl", className)}>
-            {clock?.hour || ""}:{clock?.minute || ""}:{clock?.second || ""}
-        </Text>
+        <time
+            aria-label="Current time"
+            className={join_classes(
+                "inline-flex items-baseline font-light tracking-tight tabular-nums leading-none text-ui-label-strong text-2xl",
+                className
+            )}
+        >
+            <span>{clock.hour}</span>
+            <span className="mx-px text-ui-label-tertiary">:</span>
+            <span>{clock.minute}</span>
+            <span className="mx-px text-ui-label-tertiary">:</span>
+            <span className="text-ui-label-secondary">{clock.second}</span>
+        </time>
     )
 }
 

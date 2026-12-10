@@ -1,8 +1,16 @@
 export function get_coords() {
-    const promise = new Promise<[number, number]>((resolve) => {
-        navigator.geolocation.getCurrentPosition((position) => {
-            resolve([position.coords.latitude, position.coords.longitude])
-        })
+    return new Promise<[number, number]>((resolve, reject) => {
+        if (typeof navigator === "undefined" || !navigator.geolocation) {
+            reject(new Error("Geolocation unavailable"))
+            return
+        }
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                resolve([position.coords.latitude, position.coords.longitude])
+            },
+            (error) => {
+                reject(error)
+            }
+        )
     })
-    return promise
 }

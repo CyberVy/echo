@@ -2095,7 +2095,11 @@ export const AIRPORTS: Record<string, Airport> = {
     }
 }
 
+export function get_airport_by_iata(iata: string): Airport | null {
+    return AIRPORTS[iata.toUpperCase()] ?? null
+}
+
 export function get_coords_by_iata(iata: string): [number, number] | null {
-    const airport = AIRPORTS[iata.toUpperCase()]
+    const airport = get_airport_by_iata(iata)
     return airport ? [airport.latitude, airport.longitude] : null
 }

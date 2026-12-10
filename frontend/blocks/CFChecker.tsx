@@ -1,183 +1,205 @@
 "use client"
 
-import type { CFResponseObject } from "@core/cf_checker"
-import { useCallback, useState } from "react"
-import { ping_cf, get_ip } from "@core/cf_checker"
-import { AnimatedGlowText, Text } from "@/components"
-import { useAutoSyncRefAndState } from "@/components/hooks"
+import { useCallback, useRef, useState } from "react"
+import { Check, ChevronRight, Copy } from "lucide-react"
+import { get_airport_by_iata } from "@core/airports"
+import { AnimatedGlowText, Text, view_switcher_controller } from "@/components"
+import { useController } from "@/components/hooks"
+import { join_classes } from "@/components/utils"
+import { MONITORED_NODES, network_controller } from "@/core/controllers/network"
 import { Clock } from "./Clock"
 
-const ADDRESS_LIST = [
-    "https://gcore.xsolutiontech.com/",
-    "https://ipv6.xsolutiontech.com/",
-    "https://ztvi.xsolutiontech.com/",
-    "https://hetzner.xsolutiontech.com/",
-    "https://eo.xsolutiontech.com/",
-    "https://wz.xsolutiontech.com/",
-    "https://us.xsolutiontech.com/",
-    "https://us2.xsolutiontech.com/",
-    "https://hk.xsolutiontech.com/",
-    "https://eu.xsolutiontech.com/"
-]
+type IpField = "ipv4" | "ipv6"
 
-import { join_classes } from "@/components/utils"
-
-type CFCheckerProps = {
-    on_cf_response_object_record_change?: (
-        cf_response_object_record: Record<string, CFResponseObject | undefined>
-    ) => void
+export type CFCheckerProps = {
     className?: string
     hidden?: boolean
 }
 
-function should_notify_map(
-    prev_cf_response_object: CFResponseObject | undefined,
-    next_cf_response_object: CFResponseObject
-) {
-    return (
-        prev_cf_response_object?.latitude !== next_cf_response_object.latitude ||
-        prev_cf_response_object?.longitude !== next_cf_response_object.longitude
-    )
+function get_latency_tone_class(latency: number | undefined): string {
+    if (latency === undefined) return "text-ui-label-tertiary"
+    if (latency <= 200) return "text-green-500 dark:text-green-300"
+    if (latency <= 300) return "text-yellow-500 dark:text-yellow-300"
+    return "text-red-500 dark:text-red-300"
 }
 
-function CFChecker({ on_cf_response_object_record_change, className, hidden }: CFCheckerProps) {
-    const [cf_response_object_record_ref, set_cf_response_object_record, cf_response_object_record] =
-        useAutoSyncRefAndState<Record<string, CFResponseObject | undefined>>({})
-    const [current_ipv4_address, set_current_ipv4_address] = useState("")
-    const [current_ipv6_address, set_current_ipv6_address] = useState("")
+function CFChecker({ className, hidden }: CFCheckerProps) {
+    const network_state = useController(network_controller, { events: "change" })
+    const [copied_field, set_copied_field] = useState<IpField | null>(null)
+    const copy_timer_ref = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-    const attach_container = useCallback(
-        (node: HTMLDivElement | null) => {
-            if (!node) return
-            let is_disposed = false
-
-            get_ip().then((ip) => {
-                if (is_disposed || !ip) return
-                set_current_ipv4_address(ip)
-            })
-            get_ip("https://6.ident.me").then((ip) => {
-                if (is_disposed || !ip) return
-                set_current_ipv6_address(ip)
-            })
-
-            const i = window.setInterval(() => {
-                for (const address of ADDRESS_LIST) {
-                    ping_cf({ address, timeout: 5000 }).then((r) => {
-                        if (is_disposed || !r) return
-                        const prev_cf_response_object = cf_response_object_record_ref.current[address]
-                        const cf_response_object_record = { ...cf_response_object_record_ref.current }
-                        cf_response_object_record[address] = r
-                        set_cf_response_object_record(cf_response_object_record)
-                        if (should_notify_map(prev_cf_response_object, r)) {
-                            on_cf_response_object_record_change?.(cf_response_object_record)
-                        }
-                    })
-                }
-            }, 1000)
-
-            return () => {
-                is_disposed = true
-                window.clearInterval(i)
+    const attach_container = useCallback((node: HTMLDivElement | null) => {
+        if (!node) return
+        const release_network = network_controller.acquire()
+        return () => {
+            release_network()
+            if (copy_timer_ref.current !== null) {
+                clearTimeout(copy_timer_ref.current)
+                copy_timer_ref.current = null
             }
-        },
-        [cf_response_object_record_ref, on_cf_response_object_record_change, set_cf_response_object_record]
-    )
+        }
+    }, [])
+
+    const handle_copy_ip = useCallback((field: IpField, value: string) => {
+        if (!value || typeof navigator === "undefined" || !navigator.clipboard) return
+        navigator.clipboard.writeText(value).catch(() => {})
+        set_copied_field(field)
+        if (copy_timer_ref.current !== null) {
+            clearTimeout(copy_timer_ref.current)
+        }
+        copy_timer_ref.current = setTimeout(() => {
+            copy_timer_ref.current = null
+            set_copied_field(null)
+        }, 1500)
+    }, [])
+
+    const handle_select_node = useCallback((address: string) => {
+        network_controller.focus_node(address)
+        view_switcher_controller.switch_view("map", "network_checker_view_switcher")
+    }, [])
+
+    const online_latencies: number[] = []
+    for (const node of MONITORED_NODES) {
+        const latency = network_state.records[node.address]?.latency
+        if (latency !== undefined) {
+            online_latencies.push(latency)
+        }
+    }
+    const min_latency = online_latencies.length > 0 ? Math.min(...online_latencies) : null
 
     return (
         <div
             ref={attach_container}
-            className={join_classes("mx-auto w-full max-w-6xl px-4 pb-28 pt-6", className)}
+            className={join_classes("mx-auto w-full max-w-2xl px-5 pb-32 pt-3 sm:pt-6", className)}
             hidden={hidden}
         >
+            <header className="mb-5 flex items-baseline justify-between gap-4">
+                <h1 className="text-[34px] font-bold leading-none tracking-tight text-ui-label-strong">Status</h1>
+                <Clock className="text-[24px] sm:text-[28px]" />
+            </header>
+
             <section
-                aria-label="Network status and IP addresses"
-                className="mb-8 rounded-2xl border border-ui-border bg-ui-surface p-4 shadow-sm backdrop-blur-xl"
+                aria-label="IP addresses"
+                className="mb-7 overflow-hidden rounded-2xl border border-ui-separator bg-ui-fill-faint divide-y divide-ui-separator"
             >
-                <div className="flex items-center justify-between gap-3">
-                    <Text as="div" variant="title" weight="semibold" className="text-xl">
-                        Network Status
-                    </Text>
-                    <Clock className="text-2xl" />
-                </div>
-                <div className="my-3 border-t border-ui-border" />
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="min-w-0">
-                        <Text as="div" variant="caption" tone="secondary" className="mb-1">
-                            IPv4 ADDRESS
-                        </Text>
-                        <Text as="div" variant="body" mono className="break-all text-base">
-                            {current_ipv4_address || <AnimatedGlowText text="Pending..." />}
-                        </Text>
-                    </div>
-                    <div className="min-w-0">
-                        <Text as="div" variant="caption" tone="secondary" className="mb-1">
-                            IPv6 ADDRESS
-                        </Text>
-                        <Text as="div" variant="body" mono className="break-all text-base">
-                            {current_ipv6_address || <AnimatedGlowText text="Pending..." />}
-                        </Text>
-                    </div>
-                </div>
+                {(
+                    [
+                        { field: "ipv4", label: "IPv4", value: network_state.ipv4 },
+                        { field: "ipv6", label: "IPv6", value: network_state.ipv6 }
+                    ] as const
+                ).map(({ field, label, value }) => {
+                    const is_copied = copied_field === field
+                    return (
+                        <button
+                            key={field}
+                            type="button"
+                            disabled={!value}
+                            onClick={() => handle_copy_ip(field, value)}
+                            className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-colors enabled:cursor-pointer enabled:hover:bg-ui-fill-subtle enabled:active:bg-ui-fill-active"
+                        >
+                            <Text as="span" variant="caption" weight="medium" tone="secondary" className="shrink-0">
+                                {label}
+                            </Text>
+                            <span className="flex min-w-0 items-center gap-2">
+                                <Text as="span" variant="callout" mono truncate className="text-right">
+                                    {value || <AnimatedGlowText text="Pending" />}
+                                </Text>
+                                {value &&
+                                    (is_copied ? (
+                                        <Check className="size-3.5 shrink-0 text-ui-label" aria-hidden="true" />
+                                    ) : (
+                                        <Copy className="size-3.5 shrink-0 text-ui-label-tertiary" aria-hidden="true" />
+                                    ))}
+                            </span>
+                        </button>
+                    )
+                })}
             </section>
 
             <section aria-label="Network nodes">
-                <div className="mb-3 flex items-center justify-between px-1">
-                    <Text as="div" variant="body" weight="medium">
-                        Network Nodes
+                <div className="mb-2 flex items-baseline justify-between px-0.5">
+                    <Text as="h2" variant="overline" tone="secondary" className="tracking-widest">
+                        Nodes
                     </Text>
                     <Text as="div" variant="caption" tone="secondary" mono>
-                        {Object.values(cf_response_object_record).filter(Boolean).length}/{ADDRESS_LIST.length} online
+                        {online_latencies.length}/{MONITORED_NODES.length}
+                        {min_latency !== null ? ` · ${min_latency} ms` : ""}
                     </Text>
                 </div>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                    {ADDRESS_LIST.map((value) => {
-                        const url = new URL(value)
-                        const cf_response_object = cf_response_object_record[value]
-                        const latency = cf_response_object?.latency
-                        const ping_state_color =
-                            latency === undefined
-                                ? "text-ui-label-tertiary"
-                                : latency <= 200
-                                  ? "text-green-500 dark:text-green-300"
-                                  : latency <= 300
-                                    ? "text-yellow-500 dark:text-yellow-300"
-                                    : "text-red-500 dark:text-red-300"
+
+                <div className="divide-y divide-ui-separator border-y border-ui-separator">
+                    {MONITORED_NODES.map((node) => {
+                        const response = network_state.records[node.address]
+                        const dns_record = network_state.dns_records[node.address]
+                        const resolved_ips = dns_record ? [...dns_record.ipv4, ...dns_record.ipv6] : []
+                        const latency = response?.latency
+                        const airport = response?.colo ? get_airport_by_iata(response.colo) : null
+                        const status_tone_class = get_latency_tone_class(latency)
+                        const primary_title = airport?.city ?? response?.colo ?? null
+
                         return (
-                            <div
-                                key={value}
-                                className="flex min-h-28 min-w-0 flex-col justify-between rounded-2xl border border-ui-border bg-ui-surface p-3 shadow-sm backdrop-blur-xl"
+                            <button
+                                key={node.address}
+                                type="button"
+                                onClick={() => handle_select_node(node.address)}
+                                className="group flex w-full cursor-pointer items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-ui-fill-faint active:bg-ui-fill-subtle"
                             >
-                                <div className="relative flex min-w-0 items-center justify-between gap-2">
-                                    <Text as="div" variant="caption" tone="secondary" className="truncate">
-                                        {url.host.toUpperCase()}
-                                    </Text>
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-1.5 text-xs leading-tight text-ui-label-secondary">
+                                        <span
+                                            aria-hidden="true"
+                                            className={join_classes(
+                                                "size-1.5 shrink-0 rounded-full bg-current",
+                                                status_tone_class
+                                            )}
+                                        />
+                                        <span className="truncate">{node.host}</span>
+                                    </div>
                                     <div
-                                        aria-label="Ping indicator"
-                                        className={`shrink-0 font-bold text-2xl leading-none ${ping_state_color}`}
+                                        className={join_classes(
+                                            "mt-0.5 truncate text-[22px] font-normal leading-tight tracking-tight sm:text-[24px]",
+                                            primary_title ? "text-ui-label-strong" : "text-ui-label-tertiary"
+                                        )}
                                     >
-                                        <AnimatedGlowText text="..." />
+                                        {primary_title ?? <AnimatedGlowText text="Connecting" />}
+                                    </div>
+                                    <div className="mt-1 flex items-center gap-1.5 text-[11px] leading-tight font-mono tabular-nums text-ui-label-tertiary">
+                                        {response?.colo && (
+                                            <>
+                                                <span className="shrink-0 text-ui-label-secondary">
+                                                    {response.colo}
+                                                </span>
+                                                <span aria-hidden="true">·</span>
+                                            </>
+                                        )}
+                                        <span className="truncate">{resolved_ips[0] ?? "--"}</span>
+                                        {resolved_ips.length > 1 && (
+                                            <span className="shrink-0 rounded bg-ui-fill-subtle px-1 py-px text-[10px] text-ui-label-secondary">
+                                                +{resolved_ips.length - 1}
+                                            </span>
+                                        )}
                                     </div>
                                 </div>
-                                {cf_response_object ? (
-                                    <div className="mt-3 flex items-baseline gap-1">
-                                        <Text as="span" variant="title" weight="semibold" mono className="text-2xl">
-                                            {cf_response_object.latency}
-                                        </Text>
-                                        <Text as="span" variant="caption" tone="secondary">
-                                            ms
-                                        </Text>
-                                    </div>
-                                ) : (
-                                    <Text as="div" variant="body" tone="secondary" className="mt-3">
-                                        <AnimatedGlowText text="Connecting..." />
-                                    </Text>
-                                )}
-                                {cf_response_object?.colo && (
-                                    <Text as="div" variant="caption" tone="secondary" className="mt-1">
-                                        {cf_response_object.colo}
-                                    </Text>
-                                )}
-                            </div>
+
+                                <div className="flex shrink-0 items-center gap-2">
+                                    {latency !== undefined ? (
+                                        <div className="flex items-baseline gap-1">
+                                            <span className="text-[36px] font-light leading-none tracking-tight tabular-nums text-ui-label-strong sm:text-[42px]">
+                                                {latency}
+                                            </span>
+                                            <span className="text-xs font-normal text-ui-label-secondary">ms</span>
+                                        </div>
+                                    ) : (
+                                        <span className="text-[32px] font-light leading-none tracking-tight tabular-nums text-ui-label-tertiary sm:text-[36px]">
+                                            --
+                                        </span>
+                                    )}
+                                    <ChevronRight
+                                        aria-hidden="true"
+                                        className="size-4 text-ui-label-tertiary transition-transform duration-150 group-hover:translate-x-0.5"
+                                    />
+                                </div>
+                            </button>
                         )
                     })}
                 </div>
