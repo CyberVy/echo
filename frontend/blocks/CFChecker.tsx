@@ -70,7 +70,7 @@ function CFChecker({ className, hidden }: CFCheckerProps) {
     return (
         <div
             ref={attach_container}
-            className={join_classes("mx-auto w-full max-w-2xl px-5 pb-32 pt-3 sm:pt-6", className)}
+            className={join_classes("mx-auto w-full max-w-2xl px-5 pb-32 pt-4", className)}
             hidden={hidden}
         >
             <header className="mb-5 flex items-baseline justify-between gap-4">
