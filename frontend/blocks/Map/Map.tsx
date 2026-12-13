@@ -53,9 +53,9 @@ const OVERLAP_OFFSET_DEG = 0.012
 
 function get_latency_tone_class(latency: number | undefined): string {
     if (latency === undefined) return "text-ui-label-tertiary"
-    if (latency <= 200) return "text-green-500 dark:text-green-300"
-    if (latency <= 300) return "text-yellow-500 dark:text-yellow-300"
-    return "text-red-500 dark:text-red-300"
+    if (latency <= 200) return "text-ui-success"
+    if (latency <= 300) return "text-ui-warning"
+    return "text-ui-destructive"
 }
 
 function build_map_features(current_location: [number, number] | null): MapFeature[] {
@@ -264,6 +264,7 @@ function Map({ className }: MapProps) {
             map.on("style.load", () => {
                 map.addSource(SOURCE_ID, { type: "geojson", data: { type: "FeatureCollection", features: [] } })
 
+                /* oxlint-disable local/no-raw-colors -- MapLibre paint cannot resolve CSS variables; dark mode is a canvas filter */
                 map.addLayer({
                     id: LAYER_HALO_ID,
                     type: "circle",
@@ -305,6 +306,7 @@ function Map({ className }: MapProps) {
                         "text-halo-width": 1.6
                     }
                 })
+                /* oxlint-enable local/no-raw-colors */
 
                 sync_markers(map)
                 try_fulfill_focus(map)

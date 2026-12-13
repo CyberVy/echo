@@ -18,9 +18,9 @@ export type CFCheckerProps = {
 
 function get_latency_tone_class(latency: number | undefined): string {
     if (latency === undefined) return "text-ui-label-tertiary"
-    if (latency <= 200) return "text-green-500 dark:text-green-300"
-    if (latency <= 300) return "text-yellow-500 dark:text-yellow-300"
-    return "text-red-500 dark:text-red-300"
+    if (latency <= 200) return "text-ui-success"
+    if (latency <= 300) return "text-ui-warning"
+    return "text-ui-destructive"
 }
 
 function CFChecker({ className, hidden }: CFCheckerProps) {

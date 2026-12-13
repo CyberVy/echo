@@ -269,11 +269,11 @@ function LaunchAnimation({ className, on_finish }: LaunchAnimationProps) {
         <div
             ref={attach_launch_timer}
             className={join_classes(
-                "fixed inset-0 z-50 flex items-center justify-center bg-white dark:bg-black text-black dark:text-white overflow-hidden transition-opacity duration-300 ease-out",
+                "fixed inset-0 z-50 flex items-center justify-center bg-background text-ui-label-strong overflow-hidden transition-opacity duration-300 ease-out",
                 className
             )}
         >
-            <LaunchLogo size={160} className="shrink-0 text-black dark:text-white" />
+            <LaunchLogo size={160} className="shrink-0 text-ui-label-strong" />
         </div>
     )
 }
