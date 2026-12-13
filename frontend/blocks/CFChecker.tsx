@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react"
 import { Check, ChevronRight, Copy } from "lucide-react"
 import { get_airport_by_iata } from "@core/airports"
-import { AnimatedGlowText, Text, view_switcher_controller } from "@/components"
+import { AnimatedGlowText, List, Text, view_switcher_controller } from "@/components"
 import { useController } from "@/components/hooks"
 import { join_classes } from "@/components/utils"
 import { MONITORED_NODES, network_controller } from "@/core/controllers/network"
@@ -78,10 +78,7 @@ function CFChecker({ className, hidden }: CFCheckerProps) {
                 <Clock className="text-[24px] sm:text-[28px]" />
             </header>
 
-            <section
-                aria-label="IP addresses"
-                className="mb-7 overflow-hidden rounded-2xl border border-ui-separator bg-ui-fill-faint divide-y divide-ui-separator"
-            >
+            <List className="mb-7" surface_class_name="rounded-2xl border border-ui-separator bg-ui-fill-faint">
                 {(
                     [
                         { field: "ipv4", label: "IPv4", value: network_state.ipv4 },
@@ -114,7 +111,7 @@ function CFChecker({ className, hidden }: CFCheckerProps) {
                         </button>
                     )
                 })}
-            </section>
+            </List>
 
             <section aria-label="Network nodes">
                 <div className="mb-2 flex items-baseline justify-between px-0.5">
@@ -127,7 +124,7 @@ function CFChecker({ className, hidden }: CFCheckerProps) {
                     </Text>
                 </div>
 
-                <div className="divide-y divide-ui-separator border-y border-ui-separator">
+                <List inset={false} className="border-y border-ui-separator">
                     {MONITORED_NODES.map((node) => {
                         const response = network_state.records[node.address]
                         const dns_record = network_state.dns_records[node.address]
@@ -202,7 +199,7 @@ function CFChecker({ className, hidden }: CFCheckerProps) {
                             </button>
                         )
                     })}
-                </div>
+                </List>
             </section>
         </div>
     )

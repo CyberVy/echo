@@ -17,7 +17,7 @@ import * as maplibregl from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
 import maplibre_worker_url from "maplibre-gl/dist/maplibre-gl-worker.mjs?url"
 import { get_airport_by_iata } from "@core/airports"
-import { Text } from "@/components"
+import { List, Text } from "@/components"
 import { useController } from "@/components/hooks"
 import { join_classes } from "@/components/utils"
 import { MONITORED_NODES, network_controller } from "@/core/controllers/network"
@@ -741,7 +741,10 @@ function Map({ className }: MapProps) {
                             </button>
 
                             {is_drawer_expanded ? (
-                                <div className="max-h-[40dvh] overflow-y-auto border-t border-ui-separator divide-y divide-ui-separator">
+                                <List
+                                    inset={false}
+                                    className="max-h-[40dvh] overflow-y-auto border-t border-ui-separator"
+                                >
                                     {MONITORED_NODES.map((node) => {
                                         const response = network_state.records[node.address]
                                         const dns_record = network_state.dns_records[node.address]
@@ -797,7 +800,7 @@ function Map({ className }: MapProps) {
                                             </button>
                                         )
                                     })}
-                                </div>
+                                </List>
                             ) : (
                                 <div className="flex gap-1.5 overflow-x-auto px-4 pb-3 no-scrollbar">
                                     {MONITORED_NODES.map((node) => {
