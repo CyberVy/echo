@@ -508,7 +508,7 @@ function Map({ className }: MapProps) {
 
             {/* Top-Right Floating Control Stack (iOS Maps style) */}
             <div
-                className="pointer-events-auto absolute right-3 top-[calc(env(safe-area-inset-top)+12px)] z-10 flex flex-col overflow-hidden rounded-2xl border border-ui-border bg-ui-surface-elevated shadow-ui-elevated backdrop-blur-md divide-y divide-ui-separator"
+                className="pointer-events-auto absolute right-3 top-[calc(var(--ui-safe-top)+var(--ui-top-clearance)+12px)] z-10 flex flex-col overflow-hidden rounded-2xl border border-ui-border bg-ui-surface-elevated shadow-ui-elevated backdrop-blur-md divide-y divide-ui-separator"
                 role="group"
                 aria-label="Map controls"
             >
@@ -551,7 +551,7 @@ function Map({ className }: MapProps) {
             </div>
 
             {/* Bottom Floating Sheet / Place Card (iOS Maps style, docked above floating tab bar) */}
-            <div className="pointer-events-none absolute inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+96px)] z-10 sm:left-4 sm:right-auto sm:w-96">
+            <div className="pointer-events-none absolute inset-x-3 bottom-[calc(var(--ui-safe-bottom)+96px)] z-10 sm:left-4 sm:right-auto sm:w-96">
                 <div className="pointer-events-auto overflow-hidden rounded-[22px] border border-ui-border bg-ui-surface-elevated shadow-ui-elevated backdrop-blur-md">
                     <div className="flex justify-center pt-2 pb-1">
                         <span className="h-1 w-9 rounded-full bg-ui-fill-strong" aria-hidden="true" />

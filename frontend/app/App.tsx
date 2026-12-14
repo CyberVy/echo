@@ -36,7 +36,7 @@ export default function App() {
                             swipe_enabled: false,
                             overscroll_enabled: false,
                             content: (
-                                <div className="-mt-[env(safe-area-inset-top)] h-dvh w-full overflow-hidden">
+                                <div className="-mt-[var(--ui-safe-top)] h-dvh w-full overflow-hidden">
                                     <Map className="h-full w-full" />
                                 </div>
                             )
