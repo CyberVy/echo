@@ -508,7 +508,7 @@ function Map({ className }: MapProps) {
 
             {/* Top-Right Floating Control Stack (iOS Maps style) */}
             <div
-                className="pointer-events-auto absolute right-3 top-[calc(var(--ui-safe-top)+var(--ui-top-clearance)+12px)] z-10 flex flex-col overflow-hidden rounded-2xl border border-ui-border bg-ui-surface-elevated shadow-ui-elevated backdrop-blur-md divide-y divide-ui-separator"
+                className="pointer-events-auto absolute right-3 top-[calc(var(--ui-safe-top)+12px)] z-10 flex flex-col overflow-hidden rounded-2xl border border-ui-border bg-ui-surface-elevated shadow-ui-elevated backdrop-blur-md divide-y divide-ui-separator"
                 role="group"
                 aria-label="Map controls"
             >
