@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react"
 import { Check, ChevronRight, Copy } from "lucide-react"
 import { get_airport_by_iata } from "@core/airports"
-import { AnimatedGlowText, List, Text, view_switcher_controller } from "@/components"
+import { AnimatedGlowText, List, Text, screen_switcher_controller } from "@/components"
 import { useController } from "@/components/hooks"
 import { join_classes } from "@/components/utils"
 import { MONITORED_NODES, network_controller } from "@/core/controllers/network"
@@ -55,7 +55,7 @@ function StatusScreen({ className, hidden }: StatusScreenProps) {
 
     const handle_select_node = useCallback((address: string) => {
         network_controller.focus_node(address)
-        view_switcher_controller.switch_view("map", "network_checker_view_switcher")
+        screen_switcher_controller.switch_screen("map", "network_checker_screen_switcher")
     }, [])
 
     const online_latencies: number[] = []
