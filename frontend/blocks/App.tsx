@@ -1,13 +1,14 @@
+import "./globals.css"
 import { useState } from "react"
 import { Activity, Map as MapIcon } from "lucide-react"
-import { LaunchAnimation } from "@/blocks/LaunchAnimation"
-import { CFChecker } from "@/blocks/CFChecker"
-import { Map } from "@/blocks/Map/Map"
 import { ViewSwitcher } from "@/components"
+import { LaunchAnimation } from "./LaunchAnimation"
+import { CFChecker } from "./CFChecker"
+import { Map } from "./Map/Map"
 
 type ActiveView = "status" | "map"
 
-export default function App() {
+export function App() {
     const [active_view, set_active_view] = useState<ActiveView>("status")
     const [show_launch_animation, set_show_launch_animation] = useState(true)
 
