@@ -3,8 +3,8 @@ import { useState } from "react"
 import { Activity, Map as MapIcon } from "lucide-react"
 import { ViewSwitcher } from "@/components"
 import { LaunchAnimation } from "./LaunchAnimation"
-import { CFChecker } from "./CFChecker"
-import { Map } from "./Map/Map"
+import { StatusScreen } from "./status"
+import { MapScreen } from "./map"
 
 type ActiveView = "status" | "map"
 
@@ -27,7 +27,7 @@ export function App() {
                             id: "status",
                             icon: <Activity className="size-5" />,
                             label: "Status",
-                            content: <CFChecker />
+                            content: <StatusScreen />
                         },
                         {
                             id: "map",
@@ -38,7 +38,7 @@ export function App() {
                             overscroll_enabled: false,
                             content: (
                                 <div className="-mt-[var(--ui-safe-top)] h-dvh w-full overflow-hidden">
-                                    <Map className="h-full w-full" />
+                                    <MapScreen className="h-full w-full" />
                                 </div>
                             )
                         }

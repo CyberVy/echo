@@ -37,7 +37,7 @@ type MapFeature = {
     }
 }
 
-export type MapProps = {
+export type MapScreenProps = {
     className?: string
 }
 
@@ -135,7 +135,7 @@ function build_map_features(current_location: [number, number] | null): MapFeatu
     return features
 }
 
-function Map({ className }: MapProps) {
+function MapScreen({ className }: MapScreenProps) {
     const network_state = useController(network_controller, { events: "change" })
     const [is_drawer_expanded, set_is_drawer_expanded] = useState(false)
     const [is_rotated, set_is_rotated] = useState(false)
@@ -849,4 +849,4 @@ function Map({ className }: MapProps) {
     )
 }
 
-export { Map }
+export { MapScreen }

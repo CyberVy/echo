@@ -11,7 +11,7 @@ import { Clock } from "./Clock"
 
 type IpField = "ipv4" | "ipv6"
 
-export type CFCheckerProps = {
+export type StatusScreenProps = {
     className?: string
     hidden?: boolean
 }
@@ -23,7 +23,7 @@ function get_latency_tone_class(latency: number | undefined): string {
     return "text-ui-destructive"
 }
 
-function CFChecker({ className, hidden }: CFCheckerProps) {
+function StatusScreen({ className, hidden }: StatusScreenProps) {
     const network_state = useController(network_controller, { events: "change" })
     const [copied_field, set_copied_field] = useState<IpField | null>(null)
     const copy_timer_ref = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -205,4 +205,4 @@ function CFChecker({ className, hidden }: CFCheckerProps) {
     )
 }
 
-export { CFChecker }
+export { StatusScreen }
