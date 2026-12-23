@@ -37,7 +37,7 @@ function get_second_snapshot() {
 }
 
 function Clock({ className }: ClockProps) {
-    const timestamp = useSyncExternalStore(subscribe_second, get_second_snapshot, get_second_snapshot)
+    const timestamp = useSyncExternalStore(subscribe_second, get_second_snapshot)
     const clock = get_time(timestamp)
 
     return (
