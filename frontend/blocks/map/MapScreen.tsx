@@ -17,7 +17,7 @@ import * as maplibregl from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
 import maplibre_worker_url from "maplibre-gl/dist/maplibre-gl-worker.mjs?url"
 import { get_airport_by_iata } from "@core/airports"
-import { List, Text } from "@/components"
+import { Button, List, Text, button_effects } from "@/components"
 import { useController } from "@/components/hooks"
 import { join_classes } from "@/components/utils"
 import { MONITORED_NODES, network_controller } from "@/core/controllers/network"
@@ -50,6 +50,8 @@ const LAYER_CIRCLES_ID = "network-location-circles"
 const LAYER_LABELS_ID = "network-location-labels"
 const CAMERA_PADDING = { top: 76, right: 64, bottom: 250, left: 20 }
 const OVERLAP_OFFSET_DEG = 0.012
+const MAP_CONTROL_BUTTON_CLASS =
+    "size-11 rounded-2xl border border-ui-border bg-ui-surface-elevated text-ui-label shadow-ui-elevated backdrop-blur-md hover:bg-ui-fill-subtle active:bg-ui-fill-active"
 
 function get_latency_tone_class(latency: number | undefined): string {
     if (latency === undefined) return "text-ui-label-tertiary"
@@ -508,45 +510,47 @@ function MapScreen({ className }: MapScreenProps) {
 
             {/* Top-Right Floating Control Stack (iOS Maps style) */}
             <div
-                className="pointer-events-auto absolute right-3 top-[calc(var(--ui-safe-top)+12px)] z-10 flex flex-col overflow-hidden rounded-2xl border border-ui-border bg-ui-surface-elevated shadow-ui-elevated backdrop-blur-md divide-y divide-ui-separator"
+                className="pointer-events-auto absolute right-3 top-[calc(var(--ui-safe-top)+12px)] z-10 flex flex-col gap-2"
                 role="group"
                 aria-label="Map controls"
             >
-                <button
-                    type="button"
+                <Button
+                    motion="glass"
+                    click_effect={button_effects.bounce(1, 1.15)}
                     onClick={handle_locate_me}
                     aria-label="Center on my location"
                     title="My Location"
-                    className="flex size-11 cursor-pointer items-center justify-center text-ui-label transition-colors hover:bg-ui-fill-subtle active:bg-ui-fill-active"
+                    className={MAP_CONTROL_BUTTON_CLASS}
                 >
                     <Navigation
                         className={join_classes("size-[18px]", is_locating && "opacity-45")}
                         aria-hidden="true"
                     />
-                </button>
-                <button
-                    type="button"
+                </Button>
+                <Button
+                    motion="glass"
+                    click_effect={button_effects.bounce(1, 1.15)}
                     onClick={handle_fit_all}
                     aria-label="Fit all nodes"
                     title="Fit All Nodes"
-                    className="flex size-11 cursor-pointer items-center justify-center text-ui-label transition-colors hover:bg-ui-fill-subtle active:bg-ui-fill-active"
+                    className={MAP_CONTROL_BUTTON_CLASS}
                 >
                     <Maximize2 className="size-[18px]" aria-hidden="true" />
-                </button>
+                </Button>
                 {is_rotated && (
-                    <button
-                        type="button"
+                    <Button
+                        motion="glass"
                         onClick={handle_reset_north}
                         aria-label="Reset north"
                         title="Reset North"
-                        className="flex size-11 cursor-pointer items-center justify-center text-ui-label transition-colors hover:bg-ui-fill-subtle active:bg-ui-fill-active"
+                        className={MAP_CONTROL_BUTTON_CLASS}
                     >
                         <Compass
                             ref={compass_icon_ref}
                             className="size-[18px] transition-transform duration-75"
                             aria-hidden="true"
                         />
-                    </button>
+                    </Button>
                 )}
             </div>
 
@@ -584,30 +588,35 @@ function MapScreen({ className }: MapScreenProps) {
                                 </div>
 
                                 <div className="flex shrink-0 items-center gap-1">
-                                    <button
-                                        type="button"
+                                    <Button
+                                        shape="pill"
+                                        motion="rubber"
+                                        click_effect={button_effects.nudge(-4, 0)}
                                         onClick={() => handle_step_selected(-1)}
                                         aria-label="Previous node"
-                                        className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-ui-fill-subtle text-ui-label-secondary transition-colors hover:bg-ui-fill-hover hover:text-ui-label active:bg-ui-fill-active"
+                                        className="size-7 bg-ui-fill-subtle text-ui-label-secondary hover:bg-ui-fill-hover hover:text-ui-label active:bg-ui-fill-active"
                                     >
                                         <ChevronLeft className="size-4" aria-hidden="true" />
-                                    </button>
-                                    <button
-                                        type="button"
+                                    </Button>
+                                    <Button
+                                        shape="pill"
+                                        motion="rubber"
+                                        click_effect={button_effects.nudge(4, 0)}
                                         onClick={() => handle_step_selected(1)}
                                         aria-label="Next node"
-                                        className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-ui-fill-subtle text-ui-label-secondary transition-colors hover:bg-ui-fill-hover hover:text-ui-label active:bg-ui-fill-active"
+                                        className="size-7 bg-ui-fill-subtle text-ui-label-secondary hover:bg-ui-fill-hover hover:text-ui-label active:bg-ui-fill-active"
                                     >
                                         <ChevronRight className="size-4" aria-hidden="true" />
-                                    </button>
-                                    <button
-                                        type="button"
+                                    </Button>
+                                    <Button
+                                        shape="pill"
+                                        motion="rubber"
                                         onClick={() => network_controller.select_node(null)}
                                         aria-label="Close node details"
-                                        className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-ui-fill-subtle text-ui-label-secondary transition-colors hover:bg-ui-fill-hover hover:text-ui-label active:bg-ui-fill-active"
+                                        className="size-7 bg-ui-fill-subtle text-ui-label-secondary hover:bg-ui-fill-hover hover:text-ui-label active:bg-ui-fill-active"
                                     >
                                         <X className="size-4" aria-hidden="true" />
-                                    </button>
+                                    </Button>
                                 </div>
                             </div>
 
@@ -664,11 +673,10 @@ function MapScreen({ className }: MapScreenProps) {
                                             selected_resolved_ips.map((ip) => {
                                                 const is_copied = copied_value === ip
                                                 return (
-                                                    <button
+                                                    <Button
                                                         key={ip}
-                                                        type="button"
                                                         onClick={() => handle_copy_value(ip)}
-                                                        className="inline-flex max-w-full cursor-pointer items-center gap-1 rounded-md bg-ui-fill-subtle px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-ui-label transition-colors hover:bg-ui-fill-hover active:bg-ui-fill-active"
+                                                        className="max-w-full gap-1 rounded-md bg-ui-fill-subtle px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-ui-label hover:bg-ui-fill-hover active:bg-ui-fill-active"
                                                     >
                                                         <span className="truncate">{ip}</span>
                                                         {is_copied ? (
@@ -679,7 +687,7 @@ function MapScreen({ className }: MapScreenProps) {
                                                                 aria-hidden="true"
                                                             />
                                                         )}
-                                                    </button>
+                                                    </Button>
                                                 )
                                             })
                                         ) : (
@@ -810,33 +818,36 @@ function MapScreen({ className }: MapScreenProps) {
                                         const airport = response?.colo ? get_airport_by_iata(response.colo) : null
                                         const primary_title = airport?.city ?? response?.colo ?? node.host
                                         return (
-                                            <button
+                                            <Button
                                                 key={node.address}
-                                                type="button"
                                                 onClick={() => network_controller.focus_node(node.address)}
-                                                className="flex shrink-0 cursor-pointer flex-col justify-center rounded-2xl border border-ui-separator bg-ui-fill-subtle px-3 py-1.5 text-left transition-colors hover:bg-ui-fill-hover active:bg-ui-fill-active"
+                                                className="shrink-0 rounded-2xl border border-ui-separator bg-ui-fill-subtle px-3 py-1.5 hover:bg-ui-fill-hover active:bg-ui-fill-active"
                                             >
-                                                <span className="flex items-center gap-1.5 text-xs leading-tight">
-                                                    <span
-                                                        aria-hidden="true"
-                                                        className={join_classes(
-                                                            "size-1.5 shrink-0 rounded-full bg-current",
-                                                            get_latency_tone_class(response?.latency)
-                                                        )}
-                                                    />
-                                                    <span className="font-medium text-ui-label">{primary_title}</span>
-                                                    <span className="font-mono tabular-nums text-ui-label-secondary">
-                                                        {response?.latency !== undefined
-                                                            ? `${response.latency}ms`
-                                                            : "--"}
+                                                <span className="flex flex-col text-left">
+                                                    <span className="flex items-center gap-1.5 text-xs leading-tight">
+                                                        <span
+                                                            aria-hidden="true"
+                                                            className={join_classes(
+                                                                "size-1.5 shrink-0 rounded-full bg-current",
+                                                                get_latency_tone_class(response?.latency)
+                                                            )}
+                                                        />
+                                                        <span className="font-medium text-ui-label">
+                                                            {primary_title}
+                                                        </span>
+                                                        <span className="font-mono tabular-nums text-ui-label-secondary">
+                                                            {response?.latency !== undefined
+                                                                ? `${response.latency}ms`
+                                                                : "--"}
+                                                        </span>
                                                     </span>
+                                                    {primary_title !== node.host && (
+                                                        <span className="mt-0.5 pl-3 text-[10px] leading-tight text-ui-label-tertiary">
+                                                            {node.host}
+                                                        </span>
+                                                    )}
                                                 </span>
-                                                {primary_title !== node.host && (
-                                                    <span className="mt-0.5 pl-3 text-[10px] leading-tight text-ui-label-tertiary">
-                                                        {node.host}
-                                                    </span>
-                                                )}
-                                            </button>
+                                            </Button>
                                         )
                                     })}
                                 </div>
